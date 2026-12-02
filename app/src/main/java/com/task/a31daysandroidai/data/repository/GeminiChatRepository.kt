@@ -4,16 +4,19 @@ import com.google.firebase.Firebase
 import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.mapNotNull
 
 class GeminiChatRepository(
     // No API key here: Firebase AI Logic proxies the call, and App Check guards it.
     private val model: GenerativeModel = Firebase.ai(backend = GenerativeBackend.googleAI())
-        .generativeModel("gemini-3.8-flash"),
+        .generativeModel("gemini-3.5-flash-lite"),
 ) : ChatRepository {
 
-    override suspend fun send(prompt: String): ChatReply {
-        val tokens = model.countTokens(prompt).totalTokens
-        val reply = model.generateContent(prompt).text.orEmpty()
-        return ChatReply(text = reply, promptTokens = tokens)
-    }
+    override suspend fun countTokens(prompt: String): Int =
+        model.countTokens(prompt).totalTokens
+
+    override fun stream(prompt: String): Flow<String> =
+        model.generateContentStream(prompt)
+            .mapNotNull { chunk -> chunk.text?.takeIf { it.isNotEmpty() } }
 }
