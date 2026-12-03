@@ -29,7 +29,15 @@ class ChatViewModel(
     private var activeReplyId: Long? = null
     private var requestStart: TimeSource.Monotonic.ValueTimeMark? = null
 
-    fun send(prompt: String) {
+    /** Single entry point for everything the UI does. */
+    fun onEvent(event: ChatEvent) {
+        when (event) {
+            is ChatEvent.SendClicked -> send(event.prompt)
+            ChatEvent.StopClicked -> cancel()
+        }
+    }
+
+    private fun send(prompt: String) {
         if (prompt.isBlank() || _uiState.value.isStreaming) return
 
         val userId = nextId++
@@ -83,7 +91,7 @@ class ChatViewModel(
         }
     }
 
-    fun cancel() {
+    private fun cancel() {
         val replyId = activeReplyId ?: return
         if (!_uiState.value.isStreaming) return
         streamJob?.cancel()

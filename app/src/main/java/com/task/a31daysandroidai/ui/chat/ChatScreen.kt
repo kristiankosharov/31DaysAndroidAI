@@ -56,8 +56,7 @@ fun ChatScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     ChatContent(
         uiState = uiState,
-        onSend = viewModel::send,
-        onStop = viewModel::cancel,
+        onEvent = viewModel::onEvent,
         contentPadding = contentPadding,
         modifier = modifier,
     )
@@ -66,8 +65,7 @@ fun ChatScreen(
 @Composable
 private fun ChatContent(
     uiState: ChatUiState,
-    onSend: (String) -> Unit,
-    onStop: () -> Unit,
+    onEvent: (ChatEvent) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -91,10 +89,10 @@ private fun ChatContent(
             onPromptChange = { prompt = it },
             buttonState = buttonState,
             onSend = {
-                onSend(prompt)
+                onEvent(ChatEvent.SendClicked(prompt))
                 prompt = ""
             },
-            onStop = onStop,
+            onStop = { onEvent(ChatEvent.StopClicked) },
         )
     }
 }
@@ -277,8 +275,7 @@ private fun ChatContentPreview() {
                     ChatMessage.Model(id = 3, text = "\"Hello\" is usually one"),
                 ),
             ),
-            onSend = {},
-            onStop = {},
+            onEvent = {},
         )
     }
 }
