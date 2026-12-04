@@ -4,6 +4,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
+import com.task.a31daysandroidai.data.logging.logged
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
 
@@ -19,4 +20,5 @@ class GeminiChatRepository(
     override fun stream(prompt: String): Flow<String> =
         model.generateContentStream(prompt)
             .mapNotNull { chunk -> chunk.text?.takeIf { it.isNotEmpty() } }
+            .logged(source = "Chat", prompt = prompt)
 }

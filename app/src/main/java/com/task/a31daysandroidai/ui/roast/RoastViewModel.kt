@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.google.firebase.ai.GenerativeModel
+import com.task.a31daysandroidai.data.logging.logged
 import com.task.a31daysandroidai.data.prompts.Style
 import com.task.a31daysandroidai.data.prompts.modelFor
 import kotlinx.coroutines.CancellationException
@@ -13,6 +14,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -39,7 +41,8 @@ class RoastViewModel : ViewModel() {
         val state = _uiState.value
         if (!state.canRoast) return
         val code = state.code.trimEnd()
-        val model = models.getValue(state.style)
+        val style = state.style
+        val model = models.getValue(style)
 
         _uiState.update {
             it.copy(roastedCode = code, reply = "", error = null, isStreaming = true)
@@ -47,10 +50,10 @@ class RoastViewModel : ViewModel() {
         streamJob?.cancel()
         streamJob = viewModelScope.launch {
             try {
-                model.generateContentStream(code).collect { chunk ->
-                    val text = chunk.text ?: return@collect
-                    _uiState.update { it.copy(reply = it.reply + text) }
-                }
+                model.generateContentStream(code)
+                    .mapNotNull { it.text }
+                    .logged(source = "Roast/$style", prompt = code)
+                    .collect { text -> _uiState.update { it.copy(reply = it.reply + text) } }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
