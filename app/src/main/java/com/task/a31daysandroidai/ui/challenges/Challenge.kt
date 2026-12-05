@@ -31,7 +31,13 @@ enum class Challenge(
         description = "Persona and few-shot prompts in a shareable roast card.",
         screen = ChallengeScreen.ROAST,
     ),
+    INTERVIEW(
+        day = 5,
+        title = "Mock interviewer",
+        description = "Multi-turn chat with memory, a live token meter and a shareable scorecard.",
+        screen = ChallengeScreen.INTERVIEW,
+    ),
 }
 
 /** The screens a challenge can open; several days can share one. */
-enum class ChallengeScreen { CHAT, SAMPLING, ROAST }
+enum class ChallengeScreen { CHAT, SAMPLING, ROAST, INTERVIEW }

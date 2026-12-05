@@ -1,5 +1,8 @@
 package com.task.a31daysandroidai.data.models
 
+/** How much prompt the roast model gets: none, the persona, or the persona plus few-shot examples. */
+enum class Style { PLAIN, PERSONA, EXAMPLES }
+
 /** A reply split into its labelled parts. */
 data class Roast(
     val roast: String,

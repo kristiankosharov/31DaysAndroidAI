@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.task.a31daysandroidai.data.repository.LocalSamplerRepository
+import com.task.a31daysandroidai.di.AppModule
 import com.task.a31daysandroidai.domain.usecase.SampleWordsUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -42,7 +42,7 @@ class SamplingViewModel(
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer { SamplingViewModel(SampleWordsUseCase(LocalSamplerRepository())) }
+            initializer { SamplingViewModel(AppModule.sampleWordsUseCase()) }
         }
     }
 }

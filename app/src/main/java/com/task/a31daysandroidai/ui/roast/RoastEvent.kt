@@ -1,6 +1,6 @@
 package com.task.a31daysandroidai.ui.roast
 
-import com.task.a31daysandroidai.data.prompts.Style
+import com.task.a31daysandroidai.data.models.Style
 
 /** Everything the user can do on the Roast screen, sent from the UI to [RoastViewModel]. */
 sealed interface RoastEvent {

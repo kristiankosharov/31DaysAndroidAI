@@ -36,6 +36,10 @@ android {
         compose = true
         buildConfig = true // AiLog uses BuildConfig.DEBUG
     }
+    testOptions {
+        // JVM unit tests have no real android.util.Log; let AiLog's calls be no-ops there.
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 dependencies {

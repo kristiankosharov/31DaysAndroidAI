@@ -2,7 +2,7 @@ package com.task.a31daysandroidai.ui.roast
 
 import com.task.a31daysandroidai.data.models.Roast
 import com.task.a31daysandroidai.data.models.parseRoast
-import com.task.a31daysandroidai.data.prompts.Style
+import com.task.a31daysandroidai.data.models.Style
 
 data class RoastUiState(
     val code: String = "",

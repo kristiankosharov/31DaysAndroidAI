@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.task.a31daysandroidai.data.repository.GeminiChatRepository
+import com.task.a31daysandroidai.di.AppModule
 import com.task.a31daysandroidai.domain.usecase.SendPromptUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -117,7 +117,7 @@ class ChatViewModel(
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer { ChatViewModel(SendPromptUseCase(GeminiChatRepository())) }
+            initializer { ChatViewModel(AppModule.sendPromptUseCase()) }
         }
     }
 }

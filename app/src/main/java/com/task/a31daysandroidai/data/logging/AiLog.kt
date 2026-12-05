@@ -25,6 +25,9 @@ object AiLog {
     fun cancelled(source: String, partial: String) =
         log(Log.WARN, "[$source] ■ CANCELLED after ${partial.length} chars\n$partial")
 
+    /** A milestone in a flow, e.g. "interview started" or "scorecard parsed". */
+    fun step(source: String, message: String) = log(Log.INFO, "[$source] • $message")
+
     fun error(source: String, error: Throwable) {
         if (BuildConfig.DEBUG) Log.e(TAG, "[$source] ✖ ERROR: ${error.message}", error)
     }

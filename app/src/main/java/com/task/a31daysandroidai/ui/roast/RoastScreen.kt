@@ -45,7 +45,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.task.a31daysandroidai.data.models.Roast
-import com.task.a31daysandroidai.data.prompts.Style
+import com.task.a31daysandroidai.data.models.Style
+import com.task.a31daysandroidai.ui.share.saveToCache
+import com.task.a31daysandroidai.ui.share.shareImage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -170,8 +172,8 @@ private fun ShareableRoast(code: String, roast: Roast) {
             scope.launch {
                 try {
                     val bitmap = layer.toImageBitmap().asAndroidBitmap()
-                    val uri = withContext(Dispatchers.IO) { saveToCache(context, bitmap) }
-                    shareImage(context, uri)
+                    val uri = withContext(Dispatchers.IO) { saveToCache(context, bitmap, fileName = "roast.png") }
+                    shareImage(context, uri, chooserTitle = "Share your roast")
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
