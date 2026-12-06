@@ -37,7 +37,13 @@ enum class Challenge(
         description = "Multi-turn chat with memory, a live token meter and a shareable scorecard.",
         screen = ChallengeScreen.INTERVIEW,
     ),
+    QUIZ(
+        day = 6,
+        title = "AI Euro quiz",
+        description = "A quiz show with AI-written questions, JSON schema output and checks on every answer.",
+        screen = ChallengeScreen.QUIZ,
+    ),
 }
 
 /** The screens a challenge can open; several days can share one. */
-enum class ChallengeScreen { CHAT, SAMPLING, ROAST, INTERVIEW }
+enum class ChallengeScreen { CHAT, SAMPLING, ROAST, INTERVIEW, QUIZ }
