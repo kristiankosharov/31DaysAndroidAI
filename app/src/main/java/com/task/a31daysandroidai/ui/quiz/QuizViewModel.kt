@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.task.a31daysandroidai.data.error.toUiError
 import com.task.a31daysandroidai.data.logging.AiLog
 import com.task.a31daysandroidai.data.quiz.NO_PRIZE
 import com.task.a31daysandroidai.data.quiz.Question
@@ -42,6 +43,8 @@ class QuizViewModel(
 
     private var gameJob: Job? = null
     private var hintJob: Job? = null
+    /** The topic of the last new-game request, which Retry sends again. */
+    private var lastTopic: String? = null
 
     fun onEvent(event: QuizEvent) {
         when (event) {
@@ -49,7 +52,8 @@ class QuizViewModel(
             is QuizEvent.CustomTopicChanged -> _uiState.update {
                 it.copy(customTopic = event.text, selectedTopic = if (event.text.isBlank()) it.selectedTopic else null)
             }
-            QuizEvent.StartClicked, QuizEvent.RetryClicked -> start(_uiState.value.chosenTopic)
+            QuizEvent.StartClicked -> start(_uiState.value.chosenTopic)
+            QuizEvent.RetryClicked -> start(lastTopic ?: _uiState.value.chosenTopic)
             is QuizEvent.OptionClicked -> answer(event.index)
             QuizEvent.FiftyFiftyClicked -> fiftyFifty()
             QuizEvent.AskAiClicked -> askAi()
@@ -60,7 +64,8 @@ class QuizViewModel(
 
     fun start(topic: String) {
         val chosen = topic.trim()
-        if (chosen.isEmpty()) return
+        if (chosen.isEmpty() || _uiState.value.isLoading) return
+        lastTopic = chosen
         gameJob?.cancel()
         hintJob?.cancel()
         _uiState.update { it.copy(isLoading = true, error = null) }
@@ -71,7 +76,7 @@ class QuizViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, error = "Couldn't reach the AI. Try again.") }
+                _uiState.update { it.copy(isLoading = false, error = e.toUiError().message) }
                 return@launch
             }
             if (questions == null) {
@@ -111,7 +116,7 @@ class QuizViewModel(
                     finish(won = prizes.last(), missed = null)
                 }
                 else -> _uiState.update {
-                    it.copy(index = index + 1, selected = null, hidden = emptySet(), hint = null, reported = false, message = null)
+                    it.copy(index = index + 1, selected = null, hidden = emptySet(), hint = null, hintError = null, reported = false, message = null)
                 }
             }
         }
@@ -132,7 +137,7 @@ class QuizViewModel(
         val state = _uiState.value
         val question = state.current ?: return
         if (!state.canAskAi) return
-        _uiState.update { it.copy(askAiUsed = true, isHintLoading = true, hint = null) }
+        _uiState.update { it.copy(askAiUsed = true, isHintLoading = true, hint = null, hintError = null) }
         hintJob = viewModelScope.launch {
             try {
                 val hint = askAiForHint(question)
@@ -141,7 +146,7 @@ class QuizViewModel(
                 throw e
             } catch (e: Exception) {
                 // The lifeline didn't work, so give it back.
-                _uiState.update { it.copy(isHintLoading = false, askAiUsed = false, message = "The AI is quiet right now. Try again.") }
+                _uiState.update { it.copy(isHintLoading = false, askAiUsed = false, hintError = e.toUiError().message) }
             }
         }
     }

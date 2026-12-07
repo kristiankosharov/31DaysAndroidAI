@@ -7,6 +7,8 @@ import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
+import com.task.a31daysandroidai.data.error.safeCall
+import com.task.a31daysandroidai.data.error.safeModel
 import com.task.a31daysandroidai.data.logging.AiLog
 import com.task.a31daysandroidai.data.quiz.Question
 import com.task.a31daysandroidai.data.quiz.hintMaster
@@ -22,8 +24,8 @@ class GeminiQuizRepository(
 ) : QuizRepository {
 
     /** Writes the questions as JSON in the shape of [quizSchema]. */
-    private val quizModel: GenerativeModel = ai.generativeModel(
-        modelName = MODEL_NAME,
+    private val quizModel: GenerativeModel = safeModel(
+        ai = ai,
         systemInstruction = content { text(quizMaster) },
         generationConfig = generationConfig {
             responseMimeType = "application/json"
@@ -32,8 +34,8 @@ class GeminiQuizRepository(
     )
 
     /** Same setup but plain text and no schema: it only writes one-line hints. */
-    private val hintModel: GenerativeModel = ai.generativeModel(
-        modelName = MODEL_NAME,
+    private val hintModel: GenerativeModel = safeModel(
+        ai = ai,
         systemInstruction = content { text(hintMaster) },
     )
 
@@ -57,7 +59,7 @@ class GeminiQuizRepository(
         AiLog.request(source, prompt)
         val start = TimeSource.Monotonic.markNow()
         val text = try {
-            model.generateContent(prompt).text?.trim().orEmpty()
+            safeCall { model.generateContent(prompt).text?.trim().orEmpty() }
         } catch (e: CancellationException) {
             AiLog.cancelled(source, "")
             throw e
@@ -67,9 +69,5 @@ class GeminiQuizRepository(
         }
         AiLog.response(source, text, start.elapsedNow().inWholeMilliseconds)
         return text
-    }
-
-    private companion object {
-        const val MODEL_NAME = "gemini-3.5-flash-lite"
     }
 }

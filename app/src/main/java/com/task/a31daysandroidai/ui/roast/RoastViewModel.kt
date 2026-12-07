@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.task.a31daysandroidai.data.error.toUiError
+import com.task.a31daysandroidai.data.models.Style
 import com.task.a31daysandroidai.di.AppModule
 import com.task.a31daysandroidai.domain.usecase.RoastCodeUseCase
 import kotlinx.coroutines.CancellationException
@@ -23,22 +25,21 @@ class RoastViewModel(
     val uiState: StateFlow<RoastUiState> = _uiState.asStateFlow()
 
     private var streamJob: Job? = null
+    /** The code and style of the last roast, for Retry. */
+    private var lastRequest: Pair<String, Style>? = null
 
     /** Single entry point for everything the UI does. */
     fun onEvent(event: RoastEvent) {
         when (event) {
             is RoastEvent.CodeChanged -> _uiState.update { it.copy(code = event.code) }
             is RoastEvent.StyleSelected -> _uiState.update { it.copy(style = event.style) }
-            RoastEvent.RoastClicked -> roast()
+            RoastEvent.RoastClicked -> _uiState.value.let { if (it.canRoast) roast(it.code.trimEnd(), it.style) }
+            RoastEvent.RetryClicked -> lastRequest?.let { (code, style) -> if (!_uiState.value.isStreaming) roast(code, style) }
         }
     }
 
-    private fun roast() {
-        val state = _uiState.value
-        if (!state.canRoast) return
-        val code = state.code.trimEnd()
-        val style = state.style
-
+    private fun roast(code: String, style: Style) {
+        lastRequest = code to style
         _uiState.update {
             it.copy(roastedCode = code, reply = "", error = null, isStreaming = true)
         }
@@ -50,7 +51,7 @@ class RoastViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(error = e.message ?: e.javaClass.simpleName) }
+                _uiState.update { it.copy(error = e.toUiError().message) }
             } finally {
                 _uiState.update { it.copy(isStreaming = false) }
             }

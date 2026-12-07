@@ -4,4 +4,5 @@ package com.task.a31daysandroidai.ui.chat
 sealed interface ChatEvent {
     data class SendClicked(val prompt: String) : ChatEvent
     data object StopClicked : ChatEvent
+    data object RetryClicked : ChatEvent
 }

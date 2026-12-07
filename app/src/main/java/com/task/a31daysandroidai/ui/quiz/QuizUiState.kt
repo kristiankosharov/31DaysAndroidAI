@@ -34,6 +34,8 @@ data class QuizUiState(
     val askAiUsed: Boolean = false,
     val isHintLoading: Boolean = false,
     val hint: String? = null,
+    /** The hint request failed with this message; Retry asks again (the lifeline was given back). */
+    val hintError: String? = null,
     val reported: Boolean = false,
     /** A short note under the question, e.g. the thank-you after a report. */
     val message: String? = null,

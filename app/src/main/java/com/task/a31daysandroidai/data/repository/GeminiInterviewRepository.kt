@@ -9,6 +9,8 @@ import com.google.firebase.ai.type.content
 import com.task.a31daysandroidai.data.interview.Interview
 import com.task.a31daysandroidai.data.interview.Memory
 import com.task.a31daysandroidai.data.interview.usage
+import com.task.a31daysandroidai.data.error.safeCall
+import com.task.a31daysandroidai.data.error.safeModel
 import com.task.a31daysandroidai.data.logging.AiLog
 import kotlinx.coroutines.CancellationException
 import kotlin.time.TimeSource
@@ -32,7 +34,7 @@ class GeminiInterviewRepository(
         AiLog.request(source, message)
         val start = TimeSource.Monotonic.markNow()
         val response = try {
-            session.ask(message, memory)
+            safeCall { session.ask(message, memory) }
         } catch (e: CancellationException) {
             AiLog.cancelled(source, "")
             throw e
@@ -55,14 +57,9 @@ class GeminiInterviewRepository(
 
     /** A model whose system instruction is the interviewer for this [topic] and [level]. */
     internal fun modelFor(topic: String, level: String): GenerativeModel =
-        ai.generativeModel(
-            modelName = MODEL_NAME,
-            systemInstruction = content { text(interviewer(topic, level)) },
-        )
+        safeModel(systemInstruction = content { text(interviewer(topic, level)) }, ai = ai)
 
     internal companion object {
-        const val MODEL_NAME = "gemini-3.5-flash-lite"
-
         fun interviewer(topic: String, level: String) = """
             You are a senior Android interviewer: calm, fair, hard to fool.
             Topic: $topic. Level: $level.

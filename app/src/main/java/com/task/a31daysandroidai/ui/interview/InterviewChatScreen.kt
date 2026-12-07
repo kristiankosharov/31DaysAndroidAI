@@ -7,7 +7,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import com.task.a31daysandroidai.data.interview.TOTAL_QUESTIONS
@@ -36,7 +35,6 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -52,6 +50,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.task.a31daysandroidai.ui.common.ErrorCard
 import androidx.compose.ui.unit.sp
 import com.task.a31daysandroidai.R
 import com.task.a31daysandroidai.data.interview.Usage
@@ -275,15 +274,5 @@ private fun TypingDots() {
 
 @Composable
 private fun ErrorRow(error: String, onRetry: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Something went wrong: $error", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-        OutlinedButton(
-            onClick = onRetry,
-            shape = CardShape,
-            modifier = Modifier.heightIn(min = 48.dp),
-            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.error),
-        ) {
-            Text("Retry", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
-        }
-    }
+    ErrorCard(message = error, onRetry = onRetry)
 }

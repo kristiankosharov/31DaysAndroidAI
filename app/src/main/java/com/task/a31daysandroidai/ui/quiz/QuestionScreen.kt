@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.task.a31daysandroidai.data.quiz.QUESTIONS_PER_GAME
 import com.task.a31daysandroidai.data.quiz.Question
+import com.task.a31daysandroidai.ui.common.ErrorCard
 
 private val LETTERS = listOf("A", "B", "C", "D")
 
@@ -54,6 +55,7 @@ fun QuestionScreen(
     onAskAi: () -> Unit,
     onReport: () -> Unit,
     modifier: Modifier = Modifier,
+    hintError: String? = null,
 ) {
     Column(
         modifier
@@ -101,6 +103,7 @@ fun QuestionScreen(
         }
 
         if (isHintLoading || hint != null) HintCard(hint, isHintLoading)
+        hintError?.let { ErrorCard(message = it, onRetry = onAskAi, retryEnabled = canAskAi) }
 
         TextButton(
             onClick = onReport,

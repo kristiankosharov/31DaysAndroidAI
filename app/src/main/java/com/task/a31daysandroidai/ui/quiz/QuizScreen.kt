@@ -74,6 +74,7 @@ fun QuizContent(state: QuizUiState, onEvent: (QuizEvent) -> Unit, onShare: () ->
                 hint = state.hint,
                 reported = state.reported,
                 message = state.message,
+                hintError = state.hintError,
                 onOptionClick = { onEvent(QuizEvent.OptionClicked(it)) },
                 onFiftyFifty = { onEvent(QuizEvent.FiftyFiftyClicked) },
                 onAskAi = { onEvent(QuizEvent.AskAiClicked) },

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.task.a31daysandroidai.R
+import com.task.a31daysandroidai.ui.common.ErrorCard
 import com.task.a31daysandroidai.ui.theme._31DaysAndroidAITheme
 import java.util.Locale
 import kotlin.time.Duration
@@ -84,6 +85,13 @@ private fun ChatContent(
             .imePadding(),
     ) {
         MessageList(messages = uiState.messages, modifier = Modifier.weight(1f))
+        uiState.error?.let {
+            ErrorCard(
+                message = it,
+                onRetry = { onEvent(ChatEvent.RetryClicked) },
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
         Composer(
             prompt = prompt,
             onPromptChange = { prompt = it },
@@ -167,17 +175,15 @@ private fun ModelBubble(message: ChatMessage.Model) {
                 } else if (message.text.isNotEmpty()) {
                     Text(message.text)
                 } else {
-                    MetaText(if (message.cancelled) "Stopped" else "No reply")
+                    MetaText(
+                        when {
+                            message.cancelled -> "Stopped"
+                            message.failed -> "Failed"
+                            else -> "No reply"
+                        },
+                    )
                 }
             }
-        }
-        message.error?.let {
-            Text(
-                text = "Error: $it",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(top = 4.dp, start = 4.dp),
-            )
         }
         if (message.timeToFirstToken != null || message.totalTime != null) {
             MetaText(timingLabel(message), modifier = Modifier.padding(top = 4.dp, start = 4.dp))

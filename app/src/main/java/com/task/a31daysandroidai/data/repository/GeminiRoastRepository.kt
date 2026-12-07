@@ -6,6 +6,8 @@ import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.content
+import com.task.a31daysandroidai.data.error.safeModel
+import com.task.a31daysandroidai.data.error.safeStream
 import com.task.a31daysandroidai.data.logging.logged
 import com.task.a31daysandroidai.data.models.Style
 import kotlinx.coroutines.flow.Flow
@@ -20,9 +22,8 @@ class GeminiRoastRepository(
     private val models: Map<Style, GenerativeModel> = Style.entries.associateWith(::modelFor)
 
     override fun roast(code: String, style: Style): Flow<String> =
-        models.getValue(style)
-            .generateContentStream(code)
-            .mapNotNull { it.text }
+        // Empty chunks don't count as text, so they don't stop a retry.
+        safeStream { models.getValue(style).generateContentStream(code).mapNotNull { it.text?.ifEmpty { null } } }
             .logged(source = "Roast/$style", prompt = code)
 
     internal fun modelFor(style: Style): GenerativeModel {
@@ -31,15 +32,10 @@ class GeminiRoastRepository(
             Style.PERSONA -> PERSONA
             Style.EXAMPLES -> PERSONA + "\n\n" + EXAMPLES
         }
-        return ai.generativeModel(
-            modelName = MODEL_NAME,
-            systemInstruction = instruction?.let { content { text(it) } },
-        )
+        return safeModel(systemInstruction = instruction?.let { content { text(it) } }, ai = ai)
     }
 
     internal companion object {
-        const val MODEL_NAME = "gemini-3.5-flash-lite"
-
         val PERSONA = """
             You are Roast Reviewer, a senior Android engineer who has
             seen too many bad pull requests. You are funny, then helpful.

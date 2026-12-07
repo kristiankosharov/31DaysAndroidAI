@@ -21,7 +21,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -32,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import com.task.a31daysandroidai.ui.common.ErrorCard
 import androidx.compose.ui.unit.sp
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -111,20 +111,12 @@ fun TopicScreen(
             )
 
             if (error != null) {
-                Text(
-                    error,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
+                ErrorCard(
+                    message = error,
+                    onRetry = onRetry,
+                    retryEnabled = !isLoading,
                     modifier = Modifier.padding(top = 24.dp),
                 )
-                OutlinedButton(
-                    onClick = onRetry,
-                    enabled = !isLoading,
-                    shape = QuizCardShape,
-                    modifier = Modifier.padding(top = 8.dp).heightIn(min = 48.dp),
-                ) {
-                    Text("Retry")
-                }
             }
         }
 

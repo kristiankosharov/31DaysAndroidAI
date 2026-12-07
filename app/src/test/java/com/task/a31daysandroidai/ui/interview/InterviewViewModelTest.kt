@@ -45,7 +45,7 @@ class InterviewViewModelTest {
         viewModel.submit("my answer")
 
         val state = viewModel.uiState.value
-        assertEquals("offline", state.error)
+        assertEquals("Something went wrong. Tap Retry.", state.error)
         assertEquals("my answer", state.draft)
         assertEquals(0, state.answered)
         assertEquals(listOf("I'm ready. Ask question 1."), repository.remembered)

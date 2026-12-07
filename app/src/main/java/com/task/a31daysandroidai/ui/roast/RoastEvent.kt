@@ -7,4 +7,5 @@ sealed interface RoastEvent {
     data class CodeChanged(val code: String) : RoastEvent
     data class StyleSelected(val style: Style) : RoastEvent
     data object RoastClicked : RoastEvent
+    data object RetryClicked : RoastEvent
 }

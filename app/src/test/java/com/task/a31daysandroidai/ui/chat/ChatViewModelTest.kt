@@ -1,5 +1,6 @@
 package com.task.a31daysandroidai.ui.chat
 
+import com.task.a31daysandroidai.data.error.OFFLINE_MESSAGE
 import com.task.a31daysandroidai.data.repository.ChatRepository
 import com.task.a31daysandroidai.domain.usecase.SendPromptUseCase
 import com.task.a31daysandroidai.testing.MainDispatcherRule
@@ -24,7 +25,7 @@ class ChatViewModelTest {
 
     /** The test pushes chunks into [chunks] and closes it to end (or fail) the stream. */
     private class FakeChatRepository : ChatRepository {
-        val chunks = Channel<String>(Channel.UNLIMITED)
+        var chunks = Channel<String>(Channel.UNLIMITED)
         var tokenCount: () -> Int = { 7 }
         val prompts = mutableListOf<String>()
 
@@ -92,7 +93,7 @@ class ChatViewModelTest {
 
         assertNull((state.messages.first() as ChatMessage.User).promptTokens)
         assertEquals("Hello", reply.text)
-        assertNull(reply.error)
+        assertNull(state.error)
     }
 
     @Test
@@ -113,15 +114,34 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun streamError_isShownOnTheReply_andKeepsPartialText() = runTest {
+    fun streamError_showsFriendlyMessage_andKeepsPartialText() = runTest {
         viewModel.onEvent(ChatEvent.SendClicked("Hi"))
         repository.chunks.send("Partial")
         repository.chunks.close(IOException("Model is overloaded"))
         advanceUntilIdle()
 
         assertEquals("Partial", reply.text)
-        assertEquals("Model is overloaded", reply.error)
+        assertTrue(reply.failed)
+        assertEquals(OFFLINE_MESSAGE, state.error)
         assertFalse(reply.isStreaming)
+    }
+
+    @Test
+    fun retry_sendsTheSamePromptAgain_andReplacesTheFailedReply() = runTest {
+        viewModel.onEvent(ChatEvent.SendClicked("Hi"))
+        repository.chunks.close(IOException("offline"))
+        advanceUntilIdle()
+
+        repository.chunks = Channel(Channel.UNLIMITED)
+        viewModel.onEvent(ChatEvent.RetryClicked)
+        repository.chunks.send("Hello")
+        repository.chunks.close()
+        advanceUntilIdle()
+
+        assertNull(state.error)
+        assertEquals(listOf("Hi", "Hi"), repository.prompts)
+        assertEquals(2, state.messages.size)
+        assertEquals("Hello", reply.text)
     }
 
     @Test

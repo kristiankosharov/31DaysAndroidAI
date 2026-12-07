@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.task.a31daysandroidai.data.models.Roast
 import com.task.a31daysandroidai.data.models.Style
+import com.task.a31daysandroidai.ui.common.ErrorCard
 import com.task.a31daysandroidai.ui.share.saveToCache
 import com.task.a31daysandroidai.ui.share.shareImage
 import kotlinx.coroutines.CancellationException
@@ -133,7 +134,7 @@ private fun RoastContent(
             }
         }
 
-        uiState.error?.let { ErrorText("Error: $it") }
+        uiState.error?.let { ErrorCard(message = it, onRetry = { onEvent(RoastEvent.RetryClicked) }) }
 
         when {
             roast != null -> ShareableRoast(code = uiState.roastedCode, roast = roast)

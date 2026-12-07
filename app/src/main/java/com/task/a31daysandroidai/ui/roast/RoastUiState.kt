@@ -11,6 +11,7 @@ data class RoastUiState(
     val roastedCode: String = "",
     val reply: String = "",
     val isStreaming: Boolean = false,
+    /** The last roast failed with this message; Retry sends the same code and style again. */
     val error: String? = null,
 ) {
     val canRoast: Boolean get() = code.isNotBlank() && !isStreaming

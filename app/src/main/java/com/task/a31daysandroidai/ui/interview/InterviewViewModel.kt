@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.task.a31daysandroidai.data.error.toUiError
 import com.task.a31daysandroidai.data.interview.TOTAL_QUESTIONS
 import com.task.a31daysandroidai.data.interview.Usage
 import com.task.a31daysandroidai.data.logging.AiLog
@@ -98,6 +99,7 @@ class InterviewViewModel(
     }
 
     private fun retry() {
+        if (_uiState.value.isWaiting) return
         val request = failed ?: return
         AiLog.step(SOURCE, "Retry: $request")
         _uiState.update { it.copy(error = null) }
@@ -133,7 +135,7 @@ class InterviewViewModel(
                     } else {
                         state
                     }
-                    restored.copy(error = e.message ?: e.javaClass.simpleName)
+                    restored.copy(error = e.toUiError().message)
                 }
             } finally {
                 _uiState.update { it.copy(isWaiting = false) }

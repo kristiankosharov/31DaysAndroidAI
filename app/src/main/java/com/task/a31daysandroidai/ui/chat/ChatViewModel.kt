@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.task.a31daysandroidai.data.error.toUiError
 import com.task.a31daysandroidai.di.AppModule
 import com.task.a31daysandroidai.domain.usecase.SendPromptUseCase
 import kotlinx.coroutines.CancellationException
@@ -28,12 +29,15 @@ class ChatViewModel(
     private var streamJob: Job? = null
     private var activeReplyId: Long? = null
     private var requestStart: TimeSource.Monotonic.ValueTimeMark? = null
+    /** The prompt of the request that failed, for Retry. */
+    private var failedPrompt: String? = null
 
     /** Single entry point for everything the UI does. */
     fun onEvent(event: ChatEvent) {
         when (event) {
             is ChatEvent.SendClicked -> send(event.prompt)
             ChatEvent.StopClicked -> cancel()
+            ChatEvent.RetryClicked -> retry()
         }
     }
 
@@ -45,8 +49,10 @@ class ChatViewModel(
         val start = TimeSource.Monotonic.markNow()
         activeReplyId = replyId
         requestStart = start
+        failedPrompt = null
         _uiState.update {
             it.copy(
+                error = null,
                 messages = it.messages +
                     ChatMessage.User(id = userId, text = prompt.trim()) +
                     ChatMessage.Model(id = replyId),
@@ -80,15 +86,21 @@ class ChatViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                failedPrompt = prompt
                 updateMessage<ChatMessage.Model>(replyId) {
-                    copy(
-                        totalTime = start.elapsedNow(),
-                        isStreaming = false,
-                        error = e.message ?: e.javaClass.simpleName,
-                    )
+                    copy(totalTime = start.elapsedNow(), isStreaming = false, failed = true)
                 }
+                _uiState.update { it.copy(error = e.toUiError().message) }
             }
         }
+    }
+
+    /** Takes the failed question and reply out of the chat and sends the same prompt again. */
+    private fun retry() {
+        val prompt = failedPrompt ?: return
+        if (_uiState.value.isStreaming) return
+        _uiState.update { it.copy(messages = it.messages.dropLast(2), error = null) }
+        send(prompt)
     }
 
     private fun cancel() {
