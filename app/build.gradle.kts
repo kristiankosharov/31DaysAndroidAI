@@ -59,6 +59,10 @@ dependencies {
     implementation(libs.firebase.appcheck.playintegrity)
     implementation(libs.firebase.appcheck.debug)
 
+    // Day 8: ask AICore about Gemini Nano, and await its ListenableFuture.
+    implementation(libs.mlkit.genai.summarization)
+    implementation(libs.kotlinx.coroutines.guava)
+
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))

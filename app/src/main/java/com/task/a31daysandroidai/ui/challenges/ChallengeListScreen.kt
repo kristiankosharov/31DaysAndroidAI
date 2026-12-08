@@ -37,7 +37,7 @@ fun ChallengeListScreen(
     ) {
         item {
             Text(
-                text = "${Challenge.entries.size} of 31 days done",
+                text = "${Challenge.entries.maxOf { it.day }} of 31 days done",
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

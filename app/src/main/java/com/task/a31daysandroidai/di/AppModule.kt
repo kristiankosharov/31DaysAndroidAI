@@ -1,21 +1,26 @@
 package com.task.a31daysandroidai.di
 
-import com.task.a31daysandroidai.data.repository.GeminiChatRepository
-import com.task.a31daysandroidai.data.repository.GeminiInterviewRepository
-import com.task.a31daysandroidai.data.repository.GeminiQuizRepository
-import com.task.a31daysandroidai.data.repository.InMemoryReportRepository
-import com.task.a31daysandroidai.data.repository.GeminiRoastRepository
-import com.task.a31daysandroidai.data.repository.LocalSamplerRepository
-import com.task.a31daysandroidai.domain.usecase.AnswerQuestionUseCase
-import com.task.a31daysandroidai.domain.usecase.AskAiUseCase
-import com.task.a31daysandroidai.domain.usecase.FinishInterviewUseCase
-import com.task.a31daysandroidai.domain.usecase.InterviewUseCases
-import com.task.a31daysandroidai.domain.usecase.NewGameUseCase
-import com.task.a31daysandroidai.domain.usecase.ReportQuestionUseCase
-import com.task.a31daysandroidai.domain.usecase.RoastCodeUseCase
-import com.task.a31daysandroidai.domain.usecase.SampleWordsUseCase
-import com.task.a31daysandroidai.domain.usecase.SendPromptUseCase
-import com.task.a31daysandroidai.domain.usecase.StartInterviewUseCase
+import android.content.Context
+import com.task.a31daysandroidai.data.repository.device.AndroidDeviceRepository
+import com.task.a31daysandroidai.data.repository.chat.GeminiChatRepository
+import com.task.a31daysandroidai.data.repository.interview.GeminiInterviewRepository
+import com.task.a31daysandroidai.data.repository.quiz.GeminiQuizRepository
+import com.task.a31daysandroidai.data.repository.quiz.InMemoryReportRepository
+import com.task.a31daysandroidai.data.repository.roast.GeminiRoastRepository
+import com.task.a31daysandroidai.data.repository.sampling.LocalSamplerRepository
+import com.task.a31daysandroidai.domain.usecase.interview.AnswerQuestionUseCase
+import com.task.a31daysandroidai.domain.usecase.quiz.AskAiUseCase
+import com.task.a31daysandroidai.domain.usecase.device.CheckNanoUseCase
+import com.task.a31daysandroidai.domain.usecase.interview.FinishInterviewUseCase
+import com.task.a31daysandroidai.domain.usecase.interview.InterviewUseCases
+import com.task.a31daysandroidai.domain.usecase.quiz.NewGameUseCase
+import com.task.a31daysandroidai.domain.usecase.device.RateModelsUseCase
+import com.task.a31daysandroidai.domain.usecase.device.ReadDeviceFactsUseCase
+import com.task.a31daysandroidai.domain.usecase.quiz.ReportQuestionUseCase
+import com.task.a31daysandroidai.domain.usecase.roast.RoastCodeUseCase
+import com.task.a31daysandroidai.domain.usecase.sampling.SampleWordsUseCase
+import com.task.a31daysandroidai.domain.usecase.chat.SendPromptUseCase
+import com.task.a31daysandroidai.domain.usecase.interview.StartInterviewUseCase
 
 /**
  * Builds the use cases each screen needs, so ViewModels only ever see use cases, never repositories.
@@ -50,4 +55,14 @@ object AppModule {
     fun askAiUseCase() = AskAiUseCase(quizRepository)
 
     fun reportQuestionUseCase() = ReportQuestionUseCase(reportRepository)
+
+    // The device repository is stateless, so each use case can have its own.
+    fun readDeviceFactsUseCase(context: Context) = ReadDeviceFactsUseCase(deviceRepository(context))
+
+    fun checkNanoUseCase(context: Context) = CheckNanoUseCase(deviceRepository(context))
+
+    fun rateModelsUseCase(context: Context) = RateModelsUseCase(deviceRepository(context))
+
+    // Application context: the repository must not hold on to an Activity.
+    private fun deviceRepository(context: Context) = AndroidDeviceRepository(context.applicationContext)
 }

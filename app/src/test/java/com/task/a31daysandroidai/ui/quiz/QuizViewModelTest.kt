@@ -2,11 +2,11 @@ package com.task.a31daysandroidai.ui.quiz
 
 import com.task.a31daysandroidai.data.quiz.NO_PRIZE
 import com.task.a31daysandroidai.data.quiz.prizes
-import com.task.a31daysandroidai.data.repository.FakeQuizRepository
-import com.task.a31daysandroidai.data.repository.InMemoryReportRepository
-import com.task.a31daysandroidai.domain.usecase.AskAiUseCase
-import com.task.a31daysandroidai.domain.usecase.NewGameUseCase
-import com.task.a31daysandroidai.domain.usecase.ReportQuestionUseCase
+import com.task.a31daysandroidai.data.repository.quiz.FakeQuizRepository
+import com.task.a31daysandroidai.data.repository.quiz.InMemoryReportRepository
+import com.task.a31daysandroidai.domain.usecase.quiz.AskAiUseCase
+import com.task.a31daysandroidai.domain.usecase.quiz.NewGameUseCase
+import com.task.a31daysandroidai.domain.usecase.quiz.ReportQuestionUseCase
 import com.task.a31daysandroidai.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope

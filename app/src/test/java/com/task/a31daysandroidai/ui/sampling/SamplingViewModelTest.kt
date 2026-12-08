@@ -1,7 +1,7 @@
 package com.task.a31daysandroidai.ui.sampling
 
-import com.task.a31daysandroidai.data.repository.LocalSamplerRepository
-import com.task.a31daysandroidai.domain.usecase.SampleWordsUseCase
+import com.task.a31daysandroidai.data.repository.sampling.LocalSamplerRepository
+import com.task.a31daysandroidai.domain.usecase.sampling.SampleWordsUseCase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

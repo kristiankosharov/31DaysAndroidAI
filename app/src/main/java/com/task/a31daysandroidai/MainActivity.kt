@@ -23,6 +23,7 @@ import com.task.a31daysandroidai.ui.challenges.Challenge
 import com.task.a31daysandroidai.ui.challenges.ChallengeListScreen
 import com.task.a31daysandroidai.ui.challenges.ChallengeScreen
 import com.task.a31daysandroidai.ui.chat.ChatScreen
+import com.task.a31daysandroidai.ui.device.DeviceScreen
 import com.task.a31daysandroidai.ui.interview.InterviewScreen
 import com.task.a31daysandroidai.ui.quiz.QuizScreen
 import com.task.a31daysandroidai.ui.roast.RoastScreen
@@ -70,6 +71,7 @@ class MainActivity : ComponentActivity() {
                         ChallengeScreen.ROAST -> RoastScreen(contentPadding = innerPadding)
                         ChallengeScreen.INTERVIEW -> InterviewScreen(contentPadding = innerPadding)
                         ChallengeScreen.QUIZ -> QuizScreen(contentPadding = innerPadding)
+                        ChallengeScreen.DEVICE -> DeviceScreen(contentPadding = innerPadding)
                     }
                 }
             }

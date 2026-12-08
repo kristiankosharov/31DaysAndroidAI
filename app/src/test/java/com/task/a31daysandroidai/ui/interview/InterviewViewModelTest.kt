@@ -1,11 +1,11 @@
 package com.task.a31daysandroidai.ui.interview
 
 import com.task.a31daysandroidai.data.interview.Memory
-import com.task.a31daysandroidai.data.repository.FakeInterviewRepository
-import com.task.a31daysandroidai.domain.usecase.AnswerQuestionUseCase
-import com.task.a31daysandroidai.domain.usecase.FinishInterviewUseCase
-import com.task.a31daysandroidai.domain.usecase.InterviewUseCases
-import com.task.a31daysandroidai.domain.usecase.StartInterviewUseCase
+import com.task.a31daysandroidai.data.repository.interview.FakeInterviewRepository
+import com.task.a31daysandroidai.domain.usecase.interview.AnswerQuestionUseCase
+import com.task.a31daysandroidai.domain.usecase.interview.FinishInterviewUseCase
+import com.task.a31daysandroidai.domain.usecase.interview.InterviewUseCases
+import com.task.a31daysandroidai.domain.usecase.interview.StartInterviewUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher

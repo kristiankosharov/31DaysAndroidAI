@@ -9,7 +9,7 @@ import com.task.a31daysandroidai.data.interview.TOTAL_QUESTIONS
 import com.task.a31daysandroidai.data.interview.Usage
 import com.task.a31daysandroidai.data.logging.AiLog
 import com.task.a31daysandroidai.di.AppModule
-import com.task.a31daysandroidai.domain.usecase.InterviewUseCases
+import com.task.a31daysandroidai.domain.usecase.interview.InterviewUseCases
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -1,8 +1,8 @@
 package com.task.a31daysandroidai.ui.chat
 
 import com.task.a31daysandroidai.data.error.OFFLINE_MESSAGE
-import com.task.a31daysandroidai.data.repository.ChatRepository
-import com.task.a31daysandroidai.domain.usecase.SendPromptUseCase
+import com.task.a31daysandroidai.data.repository.chat.ChatRepository
+import com.task.a31daysandroidai.domain.usecase.chat.SendPromptUseCase
 import com.task.a31daysandroidai.testing.MainDispatcherRule
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow

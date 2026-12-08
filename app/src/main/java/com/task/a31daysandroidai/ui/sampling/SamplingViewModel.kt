@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.task.a31daysandroidai.di.AppModule
-import com.task.a31daysandroidai.domain.usecase.SampleWordsUseCase
+import com.task.a31daysandroidai.domain.usecase.sampling.SampleWordsUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

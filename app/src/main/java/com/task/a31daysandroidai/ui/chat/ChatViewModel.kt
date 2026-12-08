@@ -7,7 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.task.a31daysandroidai.data.error.toUiError
 import com.task.a31daysandroidai.di.AppModule
-import com.task.a31daysandroidai.domain.usecase.SendPromptUseCase
+import com.task.a31daysandroidai.domain.usecase.chat.SendPromptUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow

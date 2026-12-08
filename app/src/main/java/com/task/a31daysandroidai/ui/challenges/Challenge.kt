@@ -43,7 +43,13 @@ enum class Challenge(
         description = "A quiz show with AI-written questions, JSON schema output and checks on every answer.",
         screen = ChallengeScreen.QUIZ,
     ),
+    DEVICE(
+        day = 8,
+        title = "Can my phone run AI?",
+        description = "Read RAM, storage and chip, ask AICore about Gemini Nano and see which local models fit.",
+        screen = ChallengeScreen.DEVICE,
+    ),
 }
 
 /** The screens a challenge can open; several days can share one. */
-enum class ChallengeScreen { CHAT, SAMPLING, ROAST, INTERVIEW, QUIZ }
+enum class ChallengeScreen { CHAT, SAMPLING, ROAST, INTERVIEW, QUIZ, DEVICE }

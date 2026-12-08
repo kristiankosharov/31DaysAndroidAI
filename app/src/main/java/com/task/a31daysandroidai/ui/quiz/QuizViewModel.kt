@@ -11,9 +11,9 @@ import com.task.a31daysandroidai.data.quiz.Question
 import com.task.a31daysandroidai.data.quiz.fiftyFifty
 import com.task.a31daysandroidai.data.quiz.prizes
 import com.task.a31daysandroidai.di.AppModule
-import com.task.a31daysandroidai.domain.usecase.AskAiUseCase
-import com.task.a31daysandroidai.domain.usecase.NewGameUseCase
-import com.task.a31daysandroidai.domain.usecase.ReportQuestionUseCase
+import com.task.a31daysandroidai.domain.usecase.quiz.AskAiUseCase
+import com.task.a31daysandroidai.domain.usecase.quiz.NewGameUseCase
+import com.task.a31daysandroidai.domain.usecase.quiz.ReportQuestionUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
