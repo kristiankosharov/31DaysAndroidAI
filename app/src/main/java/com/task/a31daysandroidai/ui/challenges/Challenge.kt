@@ -49,7 +49,13 @@ enum class Challenge(
         description = "Read RAM, storage and chip, ask AICore about Gemini Nano and see which local models fit.",
         screen = ChallengeScreen.DEVICE,
     ),
+    SUMMARY(
+        day = 9,
+        title = "Offline summariser",
+        description = "Summarise on the phone with Gemini Nano, and fall back to the cloud only when allowed.",
+        screen = ChallengeScreen.SUMMARY,
+    ),
 }
 
 /** The screens a challenge can open; several days can share one. */
-enum class ChallengeScreen { CHAT, SAMPLING, ROAST, INTERVIEW, QUIZ, DEVICE }
+enum class ChallengeScreen { CHAT, SAMPLING, ROAST, INTERVIEW, QUIZ, DEVICE, SUMMARY }

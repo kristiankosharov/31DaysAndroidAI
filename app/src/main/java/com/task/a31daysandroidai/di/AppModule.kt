@@ -8,6 +8,8 @@ import com.task.a31daysandroidai.data.repository.quiz.GeminiQuizRepository
 import com.task.a31daysandroidai.data.repository.quiz.InMemoryReportRepository
 import com.task.a31daysandroidai.data.repository.roast.GeminiRoastRepository
 import com.task.a31daysandroidai.data.repository.sampling.LocalSamplerRepository
+import com.task.a31daysandroidai.data.repository.summary.GeminiSummaryRepository
+import com.task.a31daysandroidai.data.repository.summary.NanoSummaryRepository
 import com.task.a31daysandroidai.domain.usecase.interview.AnswerQuestionUseCase
 import com.task.a31daysandroidai.domain.usecase.quiz.AskAiUseCase
 import com.task.a31daysandroidai.domain.usecase.device.CheckNanoUseCase
@@ -21,6 +23,11 @@ import com.task.a31daysandroidai.domain.usecase.roast.RoastCodeUseCase
 import com.task.a31daysandroidai.domain.usecase.sampling.SampleWordsUseCase
 import com.task.a31daysandroidai.domain.usecase.chat.SendPromptUseCase
 import com.task.a31daysandroidai.domain.usecase.interview.StartInterviewUseCase
+import com.task.a31daysandroidai.domain.usecase.summary.ChooseRouteUseCase
+import com.task.a31daysandroidai.domain.usecase.summary.PrepareNanoUseCase
+import com.task.a31daysandroidai.domain.usecase.summary.ReleaseNanoUseCase
+import com.task.a31daysandroidai.domain.usecase.summary.SummarizeInCloudUseCase
+import com.task.a31daysandroidai.domain.usecase.summary.SummarizeOnDeviceUseCase
 
 /**
  * Builds the use cases each screen needs, so ViewModels only ever see use cases, never repositories.
@@ -62,6 +69,25 @@ object AppModule {
     fun checkNanoUseCase(context: Context) = CheckNanoUseCase(deviceRepository(context))
 
     fun rateModelsUseCase(context: Context) = RateModelsUseCase(deviceRepository(context))
+
+    fun prepareNanoUseCase(context: Context) = PrepareNanoUseCase(nanoSummaryRepository(context))
+
+    fun chooseRouteUseCase() = ChooseRouteUseCase()
+
+    fun summarizeOnDeviceUseCase(context: Context) =
+        SummarizeOnDeviceUseCase(nanoSummaryRepository(context), summarizeInCloudUseCase())
+
+    fun summarizeInCloudUseCase() = SummarizeInCloudUseCase(GeminiSummaryRepository())
+
+    fun releaseNanoUseCase(context: Context) = ReleaseNanoUseCase(nanoSummaryRepository(context))
+
+    // App-wide, so every summary use case talks to the same Nano engine; it re-opens after a release.
+    @Volatile private var nanoSummaryRepository: NanoSummaryRepository? = null
+
+    private fun nanoSummaryRepository(context: Context): NanoSummaryRepository =
+        nanoSummaryRepository ?: synchronized(this) {
+            nanoSummaryRepository ?: NanoSummaryRepository(context.applicationContext).also { nanoSummaryRepository = it }
+        }
 
     // Application context: the repository must not hold on to an Activity.
     private fun deviceRepository(context: Context) = AndroidDeviceRepository(context.applicationContext)

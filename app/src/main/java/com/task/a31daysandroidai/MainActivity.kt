@@ -28,6 +28,7 @@ import com.task.a31daysandroidai.ui.interview.InterviewScreen
 import com.task.a31daysandroidai.ui.quiz.QuizScreen
 import com.task.a31daysandroidai.ui.roast.RoastScreen
 import com.task.a31daysandroidai.ui.sampling.SamplingScreen
+import com.task.a31daysandroidai.ui.summary.SummaryScreen
 import com.task.a31daysandroidai.ui.theme._31DaysAndroidAITheme
 
 class MainActivity : ComponentActivity() {
@@ -72,6 +73,7 @@ class MainActivity : ComponentActivity() {
                         ChallengeScreen.INTERVIEW -> InterviewScreen(contentPadding = innerPadding)
                         ChallengeScreen.QUIZ -> QuizScreen(contentPadding = innerPadding)
                         ChallengeScreen.DEVICE -> DeviceScreen(contentPadding = innerPadding)
+                        ChallengeScreen.SUMMARY -> SummaryScreen(contentPadding = innerPadding)
                     }
                 }
             }
