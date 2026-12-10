@@ -4,6 +4,7 @@ import android.content.Context
 import com.task.a31daysandroidai.data.repository.device.AndroidDeviceRepository
 import com.task.a31daysandroidai.data.repository.chat.GeminiChatRepository
 import com.task.a31daysandroidai.data.repository.interview.GeminiInterviewRepository
+import com.task.a31daysandroidai.data.repository.localchat.LiteRtLlmRepository
 import com.task.a31daysandroidai.data.repository.quiz.GeminiQuizRepository
 import com.task.a31daysandroidai.data.repository.quiz.InMemoryReportRepository
 import com.task.a31daysandroidai.data.repository.roast.GeminiRoastRepository
@@ -23,6 +24,11 @@ import com.task.a31daysandroidai.domain.usecase.roast.RoastCodeUseCase
 import com.task.a31daysandroidai.domain.usecase.sampling.SampleWordsUseCase
 import com.task.a31daysandroidai.domain.usecase.chat.SendPromptUseCase
 import com.task.a31daysandroidai.domain.usecase.interview.StartInterviewUseCase
+import com.task.a31daysandroidai.domain.usecase.localchat.CompactLocalChatUseCase
+import com.task.a31daysandroidai.domain.usecase.localchat.LoadLocalModelUseCase
+import com.task.a31daysandroidai.domain.usecase.localchat.NewLocalChatUseCase
+import com.task.a31daysandroidai.domain.usecase.localchat.ReleaseLocalModelUseCase
+import com.task.a31daysandroidai.domain.usecase.localchat.SendLocalMessageUseCase
 import com.task.a31daysandroidai.domain.usecase.summary.ChooseRouteUseCase
 import com.task.a31daysandroidai.domain.usecase.summary.PrepareNanoUseCase
 import com.task.a31daysandroidai.domain.usecase.summary.ReleaseNanoUseCase
@@ -87,6 +93,24 @@ object AppModule {
     private fun nanoSummaryRepository(context: Context): NanoSummaryRepository =
         nanoSummaryRepository ?: synchronized(this) {
             nanoSummaryRepository ?: NanoSummaryRepository(context.applicationContext).also { nanoSummaryRepository = it }
+        }
+
+    fun loadLocalModelUseCase(context: Context) = LoadLocalModelUseCase(localLlmRepository(context))
+
+    fun newLocalChatUseCase(context: Context) = NewLocalChatUseCase(localLlmRepository(context))
+
+    fun sendLocalMessageUseCase(context: Context) = SendLocalMessageUseCase(localLlmRepository(context))
+
+    fun compactLocalChatUseCase(context: Context) = CompactLocalChatUseCase(localLlmRepository(context))
+
+    fun releaseLocalModelUseCase(context: Context) = ReleaseLocalModelUseCase(localLlmRepository(context))
+
+    // App-wide: one engine holds a gigabyte of weights, so every local chat use case shares it.
+    @Volatile private var localLlmRepository: LiteRtLlmRepository? = null
+
+    private fun localLlmRepository(context: Context): LiteRtLlmRepository =
+        localLlmRepository ?: synchronized(this) {
+            localLlmRepository ?: LiteRtLlmRepository(context.applicationContext).also { localLlmRepository = it }
         }
 
     // Application context: the repository must not hold on to an Activity.

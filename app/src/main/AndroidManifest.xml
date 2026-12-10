@@ -29,6 +29,10 @@
             </intent-filter>
         </activity>
 
+        <!-- Day 10: let LiteRT-LM use the phone's GPU libraries when they exist; the app still installs without them. -->
+        <uses-native-library android:name="libvndksupport.so" android:required="false" />
+        <uses-native-library android:name="libOpenCL.so" android:required="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

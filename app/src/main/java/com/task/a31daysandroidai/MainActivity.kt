@@ -25,6 +25,8 @@ import com.task.a31daysandroidai.ui.challenges.ChallengeScreen
 import com.task.a31daysandroidai.ui.chat.ChatScreen
 import com.task.a31daysandroidai.ui.device.DeviceScreen
 import com.task.a31daysandroidai.ui.interview.InterviewScreen
+import com.task.a31daysandroidai.ui.localchat.LocalChatActions
+import com.task.a31daysandroidai.ui.localchat.LocalChatScreen
 import com.task.a31daysandroidai.ui.quiz.QuizScreen
 import com.task.a31daysandroidai.ui.roast.RoastScreen
 import com.task.a31daysandroidai.ui.sampling.SamplingScreen
@@ -59,6 +61,9 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
                             },
+                            actions = {
+                                if (openChallenge?.screen == ChallengeScreen.LOCAL_CHAT) LocalChatActions()
+                            },
                         )
                     },
                 ) { innerPadding ->
@@ -74,6 +79,7 @@ class MainActivity : ComponentActivity() {
                         ChallengeScreen.QUIZ -> QuizScreen(contentPadding = innerPadding)
                         ChallengeScreen.DEVICE -> DeviceScreen(contentPadding = innerPadding)
                         ChallengeScreen.SUMMARY -> SummaryScreen(contentPadding = innerPadding)
+                        ChallengeScreen.LOCAL_CHAT -> LocalChatScreen(contentPadding = innerPadding)
                     }
                 }
             }

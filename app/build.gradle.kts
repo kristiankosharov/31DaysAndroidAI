@@ -63,6 +63,9 @@ dependencies {
     implementation(libs.mlkit.genai.summarization)
     implementation(libs.kotlinx.coroutines.guava)
 
+    // Day 10: run a Gemma .litertlm model on the phone, GPU first.
+    implementation(libs.litertlm.android)
+
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))

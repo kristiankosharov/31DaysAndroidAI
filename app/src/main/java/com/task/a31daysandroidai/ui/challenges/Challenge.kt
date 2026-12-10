@@ -55,7 +55,13 @@ enum class Challenge(
         description = "Summarise on the phone with Gemini Nano, and fall back to the cloud only when allowed.",
         screen = ChallengeScreen.SUMMARY,
     ),
+    LOCAL_CHAT(
+        day = 10,
+        title = "On-device chat",
+        description = "Chat with Gemma on the phone through LiteRT-LM, GPU first, and time every reply.",
+        screen = ChallengeScreen.LOCAL_CHAT,
+    ),
 }
 
 /** The screens a challenge can open; several days can share one. */
-enum class ChallengeScreen { CHAT, SAMPLING, ROAST, INTERVIEW, QUIZ, DEVICE, SUMMARY }
+enum class ChallengeScreen { CHAT, SAMPLING, ROAST, INTERVIEW, QUIZ, DEVICE, SUMMARY, LOCAL_CHAT }
