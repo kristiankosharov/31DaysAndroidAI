@@ -3,7 +3,15 @@ package com.task.a31daysandroidai.data.models
 import java.io.File
 
 /** The model file Day 10 expects; on Day 12 an in-app download replaces the adb push. */
-const val LOCAL_MODEL_FILE_NAME = "gemma.litertlm"
+const val LOCAL_MODEL_FILE_NAME = "gemma3-1b-it-int4.litertlm"
+
+/** Day 10's chat: some randomness, so replies sound natural. */
+val CHAT_SAMPLING = SamplingSettings(temperature = 0.7, topK = 40, topP = 0.95)
+
+/** Day 11's bench: topK = 1 always takes the top token, so a question gets the same reply every run. */
+val GREEDY_SAMPLING = SamplingSettings(temperature = 0.1, topK = 1, topP = 1.0)
+
+const val CHAT_INSTRUCTION = "You are a helpful assistant for Android developers. Answer in at most five sentences."
 
 /** A model that's in memory and ready to chat. */
 data class LoadedModel(val name: String, val backend: String, val loadMs: Long)

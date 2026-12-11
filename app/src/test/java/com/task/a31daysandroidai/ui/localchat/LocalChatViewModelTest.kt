@@ -55,12 +55,12 @@ class LocalChatViewModelTest {
 
     @Test
     fun `a missing file shows the adb command`() = runTest(mainRule.dispatcher) {
-        repository.loadError = ModelMissingException(File("/data/files/gemma.litertlm"))
+        repository.loadError = ModelMissingException(File("/data/files/gemma3-1b-it-int4.litertlm"))
         val vm = viewModel()
         vm.onEvent(LocalChatEvent.LoadClicked)
         advanceUntilIdle()
 
-        assertEquals(ModelStatus.Missing("adb push gemma.litertlm /data/files/"), vm.uiState.value.model)
+        assertEquals(ModelStatus.Missing("adb push gemma3-1b-it-int4.litertlm /data/files/"), vm.uiState.value.model)
     }
 
     @Test

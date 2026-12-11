@@ -457,7 +457,7 @@ private fun LocalChatMissingPreview() {
         LocalChatContent(
             uiState = LocalChatUiState(
                 model = ModelStatus.Missing(
-                    "adb push gemma.litertlm /storage/emulated/0/Android/data/com.task.a31daysandroidai/files/",
+                    "adb push gemma3-1b-it-int4.litertlm /storage/emulated/0/Android/data/com.task.a31daysandroidai/files/",
                 ),
             ),
             onEvent = {},

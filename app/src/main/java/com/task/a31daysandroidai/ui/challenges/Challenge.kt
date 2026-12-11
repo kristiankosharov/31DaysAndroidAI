@@ -61,7 +61,13 @@ enum class Challenge(
         description = "Chat with Gemma on the phone through LiteRT-LM, GPU first, and time every reply.",
         screen = ChallengeScreen.LOCAL_CHAT,
     ),
+    MODEL_BENCH(
+        day = 11,
+        title = "Model bench",
+        description = "Bench two Gemma files side by side: size, memory, load time, probes passed and speed.",
+        screen = ChallengeScreen.MODEL_BENCH,
+    ),
 }
 
 /** The screens a challenge can open; several days can share one. */
-enum class ChallengeScreen { CHAT, SAMPLING, ROAST, INTERVIEW, QUIZ, DEVICE, SUMMARY, LOCAL_CHAT }
+enum class ChallengeScreen { CHAT, SAMPLING, ROAST, INTERVIEW, QUIZ, DEVICE, SUMMARY, LOCAL_CHAT, MODEL_BENCH }

@@ -1,6 +1,7 @@
 package com.task.a31daysandroidai.data.repository.localchat
 
 import android.content.Context
+import android.os.Debug
 import android.os.SystemClock
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Contents
@@ -11,6 +12,9 @@ import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.task.a31daysandroidai.data.logging.logged
+import com.task.a31daysandroidai.data.models.ModelFile
+import com.task.a31daysandroidai.data.models.ModelFiles
+import com.task.a31daysandroidai.data.models.SamplingSettings
 import com.task.a31daysandroidai.data.models.ChatTurn
 import com.task.a31daysandroidai.data.models.ContextFullException
 import com.task.a31daysandroidai.data.models.LOCAL_MODEL_FILE_NAME
@@ -33,15 +37,18 @@ import java.io.File
  */
 class LiteRtLlmRepository(private val context: Context) : LocalLlmRepository {
 
-    private val modelFile = File(context.getExternalFilesDir(null), LOCAL_MODEL_FILE_NAME)
+    private val folder: File get() = checkNotNull(context.getExternalFilesDir(null)) { "No external files folder" }
     private val loadLock = Mutex()
 
     @Volatile private var engine: Engine? = null
     @Volatile private var chat: Conversation? = null
     private var loaded: LoadedModel? = null
+    private var loadedFile: File? = null
 
-    override suspend fun load(): LoadedModel = loadLock.withLock {
-        loaded?.let { return it }
+    override suspend fun load(file: File?): LoadedModel = loadLock.withLock {
+        val modelFile = file ?: File(folder, LOCAL_MODEL_FILE_NAME)
+        if (modelFile == loadedFile) loaded?.let { return it }
+        close() // never two models in memory: on most phones that alone runs out of it
         withContext(Dispatchers.IO) {
             if (!modelFile.exists()) throw ModelMissingException(modelFile)
             val start = SystemClock.elapsedRealtime()
@@ -65,6 +72,7 @@ class LiteRtLlmRepository(private val context: Context) : LocalLlmRepository {
                 }
             }
             if (backendName == null) throw ModelLoadException(lastError)
+            loadedFile = modelFile
             newChat()
             LoadedModel(
                 name = modelFile.nameWithoutExtension.replaceFirstChar { it.uppercase() },
@@ -74,15 +82,25 @@ class LiteRtLlmRepository(private val context: Context) : LocalLlmRepository {
         }
     }
 
-    override fun newChat(history: List<ChatTurn>) = synchronized(this) {
+    override suspend fun modelFiles(): ModelFiles = withContext(Dispatchers.IO) {
+        val folder = folder
+        val files = folder.listFiles { f -> f.extension == "litertlm" }.orEmpty()
+            .sortedBy { it.length() }
+            .map { ModelFile(it, sizeMb = it.length() / 1_000_000) }
+        ModelFiles(folder, files)
+    }
+
+    override fun newChat(history: List<ChatTurn>, sampling: SamplingSettings, instruction: String) = synchronized(this) {
         chat?.close()
         chat = checkNotNull(engine) { "Load the model first" }.createConversation(
             ConversationConfig(
-                systemInstruction = Contents.of(
-                    "You are a helpful assistant for Android developers. Answer in at most five sentences.",
-                ),
+                systemInstruction = Contents.of(instruction),
                 initialMessages = history.map { if (it.fromUser) Message.user(it.text) else Message.model(it.text) },
-                samplerConfig = SamplerConfig(topK = 40, topP = 0.95, temperature = 0.7),
+                samplerConfig = SamplerConfig(
+                    topK = sampling.topK,
+                    topP = sampling.topP,
+                    temperature = sampling.temperature,
+                ),
             ),
         )
     }
@@ -114,6 +132,11 @@ class LiteRtLlmRepository(private val context: Context) : LocalLlmRepository {
         }
     }
 
+    // Debug.getMemoryInfo takes ~100 ms, so off the main thread.
+    override suspend fun memoryUsedMb(): Int = withContext(Dispatchers.IO) {
+        Debug.MemoryInfo().also { Debug.getMemoryInfo(it) }.totalPss / 1024
+    }
+
     override fun close() = synchronized(this) {
         // Stop a reply that's still generating before freeing what it runs on.
         chat?.let { runCatching { it.cancelProcess() } }
@@ -122,6 +145,7 @@ class LiteRtLlmRepository(private val context: Context) : LocalLlmRepository {
         chat = null
         engine = null
         loaded = null
+        loadedFile = null
     }
 }
 

@@ -12,17 +12,6 @@ class SendLocalMessageUseCase(
     private val repository: LocalLlmRepository,
     private val now: () -> Long = SystemClock::elapsedRealtime,
 ) {
-    suspend operator fun invoke(text: String, onPiece: (String) -> Unit): ReplyStats {
-        val sent = now()
-        var first = 0L
-        var chars = 0
-        repository.send(text).collect { piece ->
-            if (first == 0L) first = now()
-            chars += piece.length
-            onPiece(piece)
-        }
-        if (first == 0L) return ReplyStats(firstTokenMs = now() - sent, tokensPerSecond = 0.0)
-        val decodeSeconds = (now() - first).coerceAtLeast(1) / 1000.0
-        return ReplyStats(firstTokenMs = first - sent, tokensPerSecond = (chars / 4.0) / decodeSeconds)
-    }
+    suspend operator fun invoke(text: String, onPiece: (String) -> Unit): ReplyStats =
+        repository.send(text).measure(now, onPiece)
 }

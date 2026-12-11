@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import com.task.a31daysandroidai.ui.bench.ModelBenchScreen
 import com.task.a31daysandroidai.ui.challenges.Challenge
 import com.task.a31daysandroidai.ui.challenges.ChallengeListScreen
 import com.task.a31daysandroidai.ui.challenges.ChallengeScreen
@@ -80,6 +81,7 @@ class MainActivity : ComponentActivity() {
                         ChallengeScreen.DEVICE -> DeviceScreen(contentPadding = innerPadding)
                         ChallengeScreen.SUMMARY -> SummaryScreen(contentPadding = innerPadding)
                         ChallengeScreen.LOCAL_CHAT -> LocalChatScreen(contentPadding = innerPadding)
+                        ChallengeScreen.MODEL_BENCH -> ModelBenchScreen(contentPadding = innerPadding)
                     }
                 }
             }

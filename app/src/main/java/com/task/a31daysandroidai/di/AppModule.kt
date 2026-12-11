@@ -11,6 +11,8 @@ import com.task.a31daysandroidai.data.repository.roast.GeminiRoastRepository
 import com.task.a31daysandroidai.data.repository.sampling.LocalSamplerRepository
 import com.task.a31daysandroidai.data.repository.summary.GeminiSummaryRepository
 import com.task.a31daysandroidai.data.repository.summary.NanoSummaryRepository
+import com.task.a31daysandroidai.domain.usecase.bench.BenchModelUseCase
+import com.task.a31daysandroidai.domain.usecase.bench.ListModelFilesUseCase
 import com.task.a31daysandroidai.domain.usecase.interview.AnswerQuestionUseCase
 import com.task.a31daysandroidai.domain.usecase.quiz.AskAiUseCase
 import com.task.a31daysandroidai.domain.usecase.device.CheckNanoUseCase
@@ -104,6 +106,11 @@ object AppModule {
     fun compactLocalChatUseCase(context: Context) = CompactLocalChatUseCase(localLlmRepository(context))
 
     fun releaseLocalModelUseCase(context: Context) = ReleaseLocalModelUseCase(localLlmRepository(context))
+
+    fun listModelFilesUseCase(context: Context) = ListModelFilesUseCase(localLlmRepository(context))
+
+    // Shares the chat's repository, so loading a model to bench frees any model the chat left loaded.
+    fun benchModelUseCase(context: Context) = BenchModelUseCase(localLlmRepository(context))
 
     // App-wide: one engine holds a gigabyte of weights, so every local chat use case shares it.
     @Volatile private var localLlmRepository: LiteRtLlmRepository? = null
