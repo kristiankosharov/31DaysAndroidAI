@@ -54,9 +54,12 @@ import kotlin.math.roundToInt
 fun LocalChatScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    /** Day 12's setup has already loaded the model, so show it without a Load tap. */
+    autoLoad: Boolean = false,
     viewModel: LocalChatViewModel = viewModel(factory = LocalChatViewModel.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(autoLoad) { if (autoLoad) viewModel.onEvent(LocalChatEvent.LoadClicked) }
     LocalChatContent(
         uiState = uiState,
         onEvent = viewModel::onEvent,
@@ -402,11 +405,6 @@ private fun Composer(
     }
 }
 
-private fun loadedLabel(model: LoadedModel): String =
-    "${model.name} · ${model.backend} · loaded in ${"%,d".format(model.loadMs)} ms"
-
-private fun statsLabel(stats: ReplyStats): String =
-    "First token ${"%,d".format(stats.firstTokenMs)} ms · ≈ ${stats.tokensPerSecond.roundToInt()} tokens/s"
 
 @Preview(showBackground = true)
 @Composable

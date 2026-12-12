@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kover)
     id("com.google.gms.google-services")
 }
 
@@ -42,6 +43,45 @@ android {
     }
 }
 
+// Unit-test coverage: ./gradlew :app:koverHtmlReportDebug (report) or :app:koverVerifyDebug (fails under 90%).
+kover {
+    reports {
+        filters {
+            excludes {
+                // Compose UI, Activities and the theme: they need a device or Robolectric, not a JVM unit test.
+                annotatedBy("androidx.compose.runtime.Composable", "androidx.compose.ui.tooling.preview.Preview")
+                classes(
+                    "*ComposableSingletons*", "*.ui.theme.*", "*.MainActivity*", "*.AndroidAIApp*",
+                    "*.BuildConfig", "*.R", "*.R\$*",
+                    // Colours, previews and share intents: UI glue with no logic of its own.
+                    "*.ui.*.*ThemeKt", "*.ui.*.*PreviewsKt", "*.ui.share.*",
+                    // Thin wrappers over SDKs that only run on a device (Firebase AI, LiteRT-LM, AICore, WorkManager,
+                    // ActivityManager). Their logic is pulled out into tested functions; the fakes stand in for them.
+                    "*.data.repository.chat.GeminiChatRepository*",
+                    "*.data.repository.interview.GeminiInterviewRepository*",
+                    "*.data.repository.quiz.GeminiQuizRepository*",
+                    "*.data.repository.roast.GeminiRoastRepository*",
+                    "*.data.repository.summary.GeminiSummaryRepository*",
+                    "*.data.repository.summary.NanoSummaryRepository*",
+                    "*.data.repository.device.AndroidDeviceRepository*",
+                    "*.data.repository.localchat.LiteRtLlmRepository",
+                    "*.data.repository.localchat.LiteRtLlmRepository\$*",
+                    "*.data.repository.download.WorkManagerModelDownloadRepository",
+                    "*.data.repository.download.ModelDownloadWorker",
+                    "*.data.repository.download.ModelDownloadWorker\$*",
+                    "*.data.interview.Interview",
+                    "*.data.error.SafeModelKt", "*.data.error.Connectivity",
+                    // Wires the real repositories together: only meaningful on a device.
+                    "*.di.AppModule",
+                )
+            }
+        }
+        verify {
+            rule { minBound(90) }
+        }
+    }
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -66,8 +106,13 @@ dependencies {
     // Day 10: run a Gemma .litertlm model on the phone, GPU first.
     implementation(libs.litertlm.android)
 
+    // Day 12: download the model in the background, resumable and Wi-Fi only.
+    implementation(libs.androidx.work.runtime.ktx)
+
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    // The real org.json: android.jar's copy is a stub in JVM tests, so the quiz parser needs this one.
+    testImplementation(libs.json)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

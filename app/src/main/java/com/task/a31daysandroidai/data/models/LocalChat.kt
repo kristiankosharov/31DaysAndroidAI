@@ -2,7 +2,7 @@ package com.task.a31daysandroidai.data.models
 
 import java.io.File
 
-/** The model file Day 10 expects; on Day 12 an in-app download replaces the adb push. */
+/** The model file Day 10 expects; Day 12 downloads it in the app instead of the adb push. */
 const val LOCAL_MODEL_FILE_NAME = "gemma3-1b-it-int4.litertlm"
 
 /** Day 10's chat: some randomness, so replies sound natural. */

@@ -252,15 +252,6 @@ private fun ComposerButton(
     }
 }
 
-private fun timingLabel(message: ChatMessage.Model): String {
-    val ttft = message.timeToFirstToken?.let { "${it.inWholeMilliseconds} ms" } ?: "–"
-    val total = message.totalTime?.let(::formatSeconds) ?: "…"
-    val suffix = if (message.cancelled) " (stopped)" else ""
-    return "TTFT: $ttft · Total: $total$suffix"
-}
-
-private fun formatSeconds(duration: Duration): String =
-    String.format(Locale.US, "%.2f s", duration.toDouble(DurationUnit.SECONDS))
 
 @Preview(showBackground = true)
 @Composable

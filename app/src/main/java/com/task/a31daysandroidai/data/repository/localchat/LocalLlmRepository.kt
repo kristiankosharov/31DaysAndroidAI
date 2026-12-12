@@ -12,7 +12,8 @@ import java.io.File
 /** A language model that runs on the phone: nothing leaves it, so it works in airplane mode. */
 interface LocalLlmRepository {
     /**
-     * Loads [file] (null = Day 10's gemma3-1b-it-int4.litertlm). Loading the model that's already in memory returns it;
+     * Loads [file]. null = the model already in memory, or else gemma3-1b-it-int4.litertlm (Day 12's download, else
+     * Day 10's adb push). Loading the model that's already in memory returns it;
      * loading another one frees the current one first, so two models are never in memory together.
      */
     suspend fun load(file: File? = null): LoadedModel

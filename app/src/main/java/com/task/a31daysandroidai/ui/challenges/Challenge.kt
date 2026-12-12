@@ -67,7 +67,13 @@ enum class Challenge(
         description = "Bench two Gemma files side by side: size, memory, load time, probes passed and speed.",
         screen = ChallengeScreen.MODEL_BENCH,
     ),
+    MODEL_SETUP(
+        day = 12,
+        title = "Download the model",
+        description = "Download Gemma in the background with WorkManager: resumable, Wi-Fi only, hash-checked.",
+        screen = ChallengeScreen.MODEL_SETUP,
+    ),
 }
 
 /** The screens a challenge can open; several days can share one. */
-enum class ChallengeScreen { CHAT, SAMPLING, ROAST, INTERVIEW, QUIZ, DEVICE, SUMMARY, LOCAL_CHAT, MODEL_BENCH }
+enum class ChallengeScreen { CHAT, SAMPLING, ROAST, INTERVIEW, QUIZ, DEVICE, SUMMARY, LOCAL_CHAT, MODEL_BENCH, MODEL_SETUP }

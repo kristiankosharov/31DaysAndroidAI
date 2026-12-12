@@ -31,6 +31,7 @@ import com.task.a31daysandroidai.ui.localchat.LocalChatScreen
 import com.task.a31daysandroidai.ui.quiz.QuizScreen
 import com.task.a31daysandroidai.ui.roast.RoastScreen
 import com.task.a31daysandroidai.ui.sampling.SamplingScreen
+import com.task.a31daysandroidai.ui.setup.ModelSetupScreen
 import com.task.a31daysandroidai.ui.summary.SummaryScreen
 import com.task.a31daysandroidai.ui.theme._31DaysAndroidAITheme
 
@@ -45,6 +46,8 @@ class MainActivity : ComponentActivity() {
             _31DaysAndroidAITheme {
                 // null = the challenge list; enums are saveable, so this survives rotation.
                 var openChallenge by rememberSaveable { mutableStateOf<Challenge?>(null) }
+                // The chat was opened from Day 12's setup, which has already loaded the model.
+                var chatFromSetup by rememberSaveable { mutableStateOf(false) }
                 BackHandler(enabled = openChallenge != null) { openChallenge = null }
 
                 Scaffold(
@@ -70,7 +73,7 @@ class MainActivity : ComponentActivity() {
                 ) { innerPadding ->
                     when (openChallenge?.screen) {
                         null -> ChallengeListScreen(
-                            onChallengeClick = { openChallenge = it },
+                            onChallengeClick = { openChallenge = it; chatFromSetup = false },
                             contentPadding = innerPadding,
                         )
                         ChallengeScreen.CHAT -> ChatScreen(contentPadding = innerPadding)
@@ -80,8 +83,12 @@ class MainActivity : ComponentActivity() {
                         ChallengeScreen.QUIZ -> QuizScreen(contentPadding = innerPadding)
                         ChallengeScreen.DEVICE -> DeviceScreen(contentPadding = innerPadding)
                         ChallengeScreen.SUMMARY -> SummaryScreen(contentPadding = innerPadding)
-                        ChallengeScreen.LOCAL_CHAT -> LocalChatScreen(contentPadding = innerPadding)
+                        ChallengeScreen.LOCAL_CHAT -> LocalChatScreen(contentPadding = innerPadding, autoLoad = chatFromSetup)
                         ChallengeScreen.MODEL_BENCH -> ModelBenchScreen(contentPadding = innerPadding)
+                        ChallengeScreen.MODEL_SETUP -> ModelSetupScreen(
+                            onOpenChat = { chatFromSetup = true; openChallenge = Challenge.LOCAL_CHAT },
+                            contentPadding = innerPadding,
+                        )
                     }
                 }
             }

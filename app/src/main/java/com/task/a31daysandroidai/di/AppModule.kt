@@ -2,6 +2,7 @@ package com.task.a31daysandroidai.di
 
 import android.content.Context
 import com.task.a31daysandroidai.data.repository.device.AndroidDeviceRepository
+import com.task.a31daysandroidai.data.repository.download.WorkManagerModelDownloadRepository
 import com.task.a31daysandroidai.data.repository.chat.GeminiChatRepository
 import com.task.a31daysandroidai.data.repository.interview.GeminiInterviewRepository
 import com.task.a31daysandroidai.data.repository.localchat.LiteRtLlmRepository
@@ -13,6 +14,10 @@ import com.task.a31daysandroidai.data.repository.summary.GeminiSummaryRepository
 import com.task.a31daysandroidai.data.repository.summary.NanoSummaryRepository
 import com.task.a31daysandroidai.domain.usecase.bench.BenchModelUseCase
 import com.task.a31daysandroidai.domain.usecase.bench.ListModelFilesUseCase
+import com.task.a31daysandroidai.domain.usecase.download.CancelModelDownloadUseCase
+import com.task.a31daysandroidai.domain.usecase.download.LoadDownloadedModelUseCase
+import com.task.a31daysandroidai.domain.usecase.download.ObserveModelStateUseCase
+import com.task.a31daysandroidai.domain.usecase.download.StartModelDownloadUseCase
 import com.task.a31daysandroidai.domain.usecase.interview.AnswerQuestionUseCase
 import com.task.a31daysandroidai.domain.usecase.quiz.AskAiUseCase
 import com.task.a31daysandroidai.domain.usecase.device.CheckNanoUseCase
@@ -111,6 +116,19 @@ object AppModule {
 
     // Shares the chat's repository, so loading a model to bench frees any model the chat left loaded.
     fun benchModelUseCase(context: Context) = BenchModelUseCase(localLlmRepository(context))
+
+    // The download lives in WorkManager, so the repository holds no state and each use case can have its own.
+    fun observeModelStateUseCase(context: Context) = ObserveModelStateUseCase(modelDownloadRepository(context))
+
+    fun startModelDownloadUseCase(context: Context) = StartModelDownloadUseCase(modelDownloadRepository(context))
+
+    fun cancelModelDownloadUseCase(context: Context) = CancelModelDownloadUseCase(modelDownloadRepository(context))
+
+    // Shares the chat's repository, so the chat opens on the model loaded here.
+    fun loadDownloadedModelUseCase(context: Context) =
+        LoadDownloadedModelUseCase(modelDownloadRepository(context), localLlmRepository(context))
+
+    private fun modelDownloadRepository(context: Context) = WorkManagerModelDownloadRepository(context.applicationContext)
 
     // App-wide: one engine holds a gigabyte of weights, so every local chat use case shares it.
     @Volatile private var localLlmRepository: LiteRtLlmRepository? = null

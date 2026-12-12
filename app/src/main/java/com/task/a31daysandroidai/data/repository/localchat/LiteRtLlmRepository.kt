@@ -12,6 +12,8 @@ import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.task.a31daysandroidai.data.logging.logged
+import com.task.a31daysandroidai.data.models.GEMMA3_1B
+import com.task.a31daysandroidai.data.repository.download.modelFile as downloadedModelFile
 import com.task.a31daysandroidai.data.models.ModelFile
 import com.task.a31daysandroidai.data.models.ModelFiles
 import com.task.a31daysandroidai.data.models.SamplingSettings
@@ -46,7 +48,10 @@ class LiteRtLlmRepository(private val context: Context) : LocalLlmRepository {
     private var loadedFile: File? = null
 
     override suspend fun load(file: File?): LoadedModel = loadLock.withLock {
-        val modelFile = file ?: File(folder, LOCAL_MODEL_FILE_NAME)
+        // No file: keep whatever is loaded (Day 12 may have loaded Gemma 4), else Gemma 3,
+        // Day 12's download first, then Day 10's adb push.
+        if (file == null) loaded?.let { return it }
+        val modelFile = file ?: downloadedModelFile(context, GEMMA3_1B).takeIf { it.exists() } ?: File(folder, LOCAL_MODEL_FILE_NAME)
         if (modelFile == loadedFile) loaded?.let { return it }
         close() // never two models in memory: on most phones that alone runs out of it
         withContext(Dispatchers.IO) {
@@ -153,7 +158,7 @@ class LiteRtLlmRepository(private val context: Context) : LocalLlmRepository {
 // "… 2752 tokens in the context + 1401 input tokens >= 4096 max number of tokens."
 private val CONTEXT_FULL = Regex("""(\d+) tokens in the context \+ (\d+) input tokens >= (\d+) max number of tokens""")
 
-private fun Throwable.asContextFull(): ContextFullException? =
+internal fun Throwable.asContextFull(): ContextFullException? =
     generateSequence(this) { it.cause }.firstNotNullOfOrNull { e ->
         CONTEXT_FULL.find(e.message.orEmpty())?.destructured?.let { (used, input, max) ->
             ContextFullException(used.toInt(), input.toInt(), max.toInt(), cause = e)
