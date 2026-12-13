@@ -2,6 +2,7 @@ package com.task.a31daysandroidai.di
 
 import android.content.Context
 import com.task.a31daysandroidai.data.repository.device.AndroidDeviceRepository
+import com.task.a31daysandroidai.data.repository.harness.AndroidHarnessRepository
 import com.task.a31daysandroidai.data.repository.download.WorkManagerModelDownloadRepository
 import com.task.a31daysandroidai.data.repository.chat.GeminiChatRepository
 import com.task.a31daysandroidai.data.repository.interview.GeminiInterviewRepository
@@ -15,6 +16,8 @@ import com.task.a31daysandroidai.data.repository.summary.NanoSummaryRepository
 import com.task.a31daysandroidai.domain.usecase.bench.BenchModelUseCase
 import com.task.a31daysandroidai.domain.usecase.bench.ListModelFilesUseCase
 import com.task.a31daysandroidai.domain.usecase.download.CancelModelDownloadUseCase
+import com.task.a31daysandroidai.domain.usecase.harness.ListEnginesUseCase
+import com.task.a31daysandroidai.domain.usecase.harness.RunHarnessUseCase
 import com.task.a31daysandroidai.domain.usecase.download.LoadDownloadedModelUseCase
 import com.task.a31daysandroidai.domain.usecase.download.ObserveModelStateUseCase
 import com.task.a31daysandroidai.domain.usecase.download.StartModelDownloadUseCase
@@ -127,6 +130,14 @@ object AppModule {
     // Shares the chat's repository, so the chat opens on the model loaded here.
     fun loadDownloadedModelUseCase(context: Context) =
         LoadDownloadedModelUseCase(modelDownloadRepository(context), localLlmRepository(context))
+
+    fun listEnginesUseCase(context: Context) = ListEnginesUseCase(harnessRepository(context))
+
+    // Device engines share the chat's repository, so a harness run frees any model the chat left loaded.
+    fun runHarnessUseCase(context: Context) = RunHarnessUseCase(harnessRepository(context))
+
+    private fun harnessRepository(context: Context) =
+        AndroidHarnessRepository(context.applicationContext, localLlmRepository(context))
 
     private fun modelDownloadRepository(context: Context) = WorkManagerModelDownloadRepository(context.applicationContext)
 

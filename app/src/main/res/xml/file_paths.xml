@@ -2,4 +2,6 @@
 <paths>
     <!-- Roast cards written by the share button. -->
     <cache-path name="shared_images" path="shared_images/" />
+    <!-- Harness CSVs written by the share button. -->
+    <cache-path name="shared_files" path="shared_files/" />
 </paths>

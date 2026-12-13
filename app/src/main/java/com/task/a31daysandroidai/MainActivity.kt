@@ -25,6 +25,7 @@ import com.task.a31daysandroidai.ui.challenges.ChallengeListScreen
 import com.task.a31daysandroidai.ui.challenges.ChallengeScreen
 import com.task.a31daysandroidai.ui.chat.ChatScreen
 import com.task.a31daysandroidai.ui.device.DeviceScreen
+import com.task.a31daysandroidai.ui.harness.HarnessScreen
 import com.task.a31daysandroidai.ui.interview.InterviewScreen
 import com.task.a31daysandroidai.ui.localchat.LocalChatActions
 import com.task.a31daysandroidai.ui.localchat.LocalChatScreen
@@ -89,6 +90,7 @@ class MainActivity : ComponentActivity() {
                             onOpenChat = { chatFromSetup = true; openChallenge = Challenge.LOCAL_CHAT },
                             contentPadding = innerPadding,
                         )
+                        ChallengeScreen.HARNESS -> HarnessScreen(contentPadding = innerPadding)
                     }
                 }
             }

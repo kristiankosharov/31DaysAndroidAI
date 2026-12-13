@@ -30,4 +30,9 @@ class ChallengeTest {
     fun `day 12 opens the model setup`() {
         assertEquals(ChallengeScreen.MODEL_SETUP, Challenge.entries.first { it.day == 12 }.screen)
     }
+
+    @Test
+    fun `day 13 opens the harness`() {
+        assertEquals(ChallengeScreen.HARNESS, Challenge.entries.first { it.day == 13 }.screen)
+    }
 }

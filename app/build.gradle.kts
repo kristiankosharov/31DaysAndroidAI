@@ -69,6 +69,8 @@ kover {
                     "*.data.repository.download.WorkManagerModelDownloadRepository",
                     "*.data.repository.download.ModelDownloadWorker",
                     "*.data.repository.download.ModelDownloadWorker\$*",
+                    "*.data.repository.harness.CloudEngine",
+                    "*.data.repository.harness.AndroidHarnessRepository",
                     "*.data.interview.Interview",
                     "*.data.error.SafeModelKt", "*.data.error.Connectivity",
                     // Wires the real repositories together: only meaningful on a device.

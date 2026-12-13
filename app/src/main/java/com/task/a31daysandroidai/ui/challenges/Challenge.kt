@@ -73,7 +73,13 @@ enum class Challenge(
         description = "Download Gemma in the background with WorkManager: resumable, Wi-Fi only, hash-checked.",
         screen = ChallengeScreen.MODEL_SETUP,
     ),
+    HARNESS(
+        day = 13,
+        title = "Device vs cloud harness",
+        description = "Time the same tasks on Gemma and Gemini: first token, speed, total and errors, exported as CSV.",
+        screen = ChallengeScreen.HARNESS,
+    ),
 }
 
 /** The screens a challenge can open; several days can share one. */
-enum class ChallengeScreen { CHAT, SAMPLING, ROAST, INTERVIEW, QUIZ, DEVICE, SUMMARY, LOCAL_CHAT, MODEL_BENCH, MODEL_SETUP }
+enum class ChallengeScreen { CHAT, SAMPLING, ROAST, INTERVIEW, QUIZ, DEVICE, SUMMARY, LOCAL_CHAT, MODEL_BENCH, MODEL_SETUP, HARNESS }

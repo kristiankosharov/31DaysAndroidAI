@@ -43,7 +43,8 @@ fun ChallengeListScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        items(Challenge.entries, key = { it.name }) { challenge ->
+        // Newest day first, so today's challenge is at the top.
+        items(Challenge.entries.sortedByDescending { it.day }, key = { it.name }) { challenge ->
             ChallengeRow(
                 challenge = challenge,
                 onClick = { onChallengeClick(challenge) },

@@ -14,8 +14,9 @@ fun safeModel(
     systemInstruction: Content? = null,
     generationConfig: GenerationConfig? = null,
     ai: FirebaseAI = Firebase.ai(backend = GenerativeBackend.googleAI()),
+    modelName: String = MODEL_NAME,
 ): GenerativeModel = ai.generativeModel(
-    modelName = MODEL_NAME,
+    modelName = modelName,
     generationConfig = generationConfig,
     systemInstruction = systemInstruction,
     requestOptions = RequestOptions(timeoutInMillis = 30_000),
