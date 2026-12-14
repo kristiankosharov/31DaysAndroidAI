@@ -71,6 +71,10 @@ kover {
                     "*.data.repository.download.ModelDownloadWorker\$*",
                     "*.data.repository.harness.CloudEngine",
                     "*.data.repository.harness.AndroidHarnessRepository",
+                    "*.data.repository.router.AndroidConditionsRepository",
+                    "*.data.repository.settings.DataStoreSettingsRepository",
+                    "*.data.repository.settings.DataStoreSettingsRepositoryKt*",
+                    "*.data.router.ReadConditionsKt",
                     "*.data.interview.Interview",
                     "*.data.error.SafeModelKt", "*.data.error.Connectivity",
                     // Wires the real repositories together: only meaningful on a device.
@@ -110,6 +114,9 @@ dependencies {
 
     // Day 12: download the model in the background, resumable and Wi-Fi only.
     implementation(libs.androidx.work.runtime.ktx)
+
+    // Day 14: the "Use the cloud" setting survives restarts.
+    implementation(libs.androidx.datastore.preferences)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

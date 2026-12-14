@@ -31,6 +31,7 @@ import com.task.a31daysandroidai.ui.localchat.LocalChatActions
 import com.task.a31daysandroidai.ui.localchat.LocalChatScreen
 import com.task.a31daysandroidai.ui.quiz.QuizScreen
 import com.task.a31daysandroidai.ui.roast.RoastScreen
+import com.task.a31daysandroidai.ui.router.RouterScreen
 import com.task.a31daysandroidai.ui.sampling.SamplingScreen
 import com.task.a31daysandroidai.ui.setup.ModelSetupScreen
 import com.task.a31daysandroidai.ui.summary.SummaryScreen
@@ -91,6 +92,7 @@ class MainActivity : ComponentActivity() {
                             contentPadding = innerPadding,
                         )
                         ChallengeScreen.HARNESS -> HarnessScreen(contentPadding = innerPadding)
+                        ChallengeScreen.ROUTER -> RouterScreen(contentPadding = innerPadding)
                     }
                 }
             }

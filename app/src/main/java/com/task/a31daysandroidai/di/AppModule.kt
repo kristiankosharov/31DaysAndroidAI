@@ -1,8 +1,25 @@
 package com.task.a31daysandroidai.di
 
+import com.task.a31daysandroidai.data.models.CloudPolicy
 import android.content.Context
 import com.task.a31daysandroidai.data.repository.device.AndroidDeviceRepository
 import com.task.a31daysandroidai.data.repository.harness.AndroidHarnessRepository
+import com.task.a31daysandroidai.data.repository.harness.CloudEngine
+import com.task.a31daysandroidai.data.repository.harness.DeviceEngine
+import com.task.a31daysandroidai.data.repository.router.AndroidConditionsRepository
+import com.task.a31daysandroidai.data.repository.router.DefaultRouterEngineRepository
+import com.task.a31daysandroidai.data.repository.router.InMemoryRouteLogRepository
+import com.task.a31daysandroidai.data.repository.settings.DataStoreSettingsRepository
+import com.task.a31daysandroidai.data.router.ROUTER_MODEL
+import com.task.a31daysandroidai.domain.usecase.router.AskRouterUseCase
+import com.task.a31daysandroidai.domain.usecase.router.CloseRouterDeviceUseCase
+import com.task.a31daysandroidai.domain.usecase.settings.ObserveCloudPolicyUseCase
+import com.task.a31daysandroidai.domain.usecase.router.ObserveNetworkUseCase
+import com.task.a31daysandroidai.domain.usecase.router.ObserveRouteLogUseCase
+import com.task.a31daysandroidai.domain.usecase.settings.ObserveDownloadWifiOnlyUseCase
+import com.task.a31daysandroidai.domain.usecase.settings.SetDownloadWifiOnlyUseCase
+import com.task.a31daysandroidai.domain.usecase.router.PrepareRouterDeviceUseCase
+import com.task.a31daysandroidai.domain.usecase.settings.SetCloudPolicyUseCase
 import com.task.a31daysandroidai.data.repository.download.WorkManagerModelDownloadRepository
 import com.task.a31daysandroidai.data.repository.chat.GeminiChatRepository
 import com.task.a31daysandroidai.data.repository.interview.GeminiInterviewRepository
@@ -138,6 +155,56 @@ object AppModule {
 
     private fun harnessRepository(context: Context) =
         AndroidHarnessRepository(context.applicationContext, localLlmRepository(context))
+
+    fun observeCloudPolicyUseCase(context: Context) = ObserveCloudPolicyUseCase(settingsRepository(context))
+
+    fun setCloudPolicyUseCase(context: Context) = SetCloudPolicyUseCase(settingsRepository(context))
+
+    // For the app-wide CloudGate, which every Gemini call checks.
+    fun cloudPolicies(context: Context) = settingsRepository(context).cloudPolicy
+
+    fun observeRouteLogUseCase() = ObserveRouteLogUseCase(routeLogRepository)
+
+    fun prepareRouterDeviceUseCase(context: Context) = PrepareRouterDeviceUseCase(routerEngineRepository(context))
+
+    fun closeRouterDeviceUseCase(context: Context) = CloseRouterDeviceUseCase(routerEngineRepository(context))
+
+    fun observeDownloadWifiOnlyUseCase(context: Context) = ObserveDownloadWifiOnlyUseCase(settingsRepository(context))
+
+    fun setDownloadWifiOnlyUseCase(context: Context) = SetDownloadWifiOnlyUseCase(settingsRepository(context))
+
+    fun observeNetworkUseCase(context: Context) = ObserveNetworkUseCase(conditionsRepository(context))
+
+    fun askRouterUseCase(context: Context) = AskRouterUseCase(
+        engines = routerEngineRepository(context),
+        conditions = conditionsRepository(context),
+        settings = settingsRepository(context),
+        log = routeLogRepository,
+    )
+
+    private fun conditionsRepository(context: Context) = AndroidConditionsRepository(context.applicationContext)
+
+    // DataStore keeps one instance per file itself, so the repository can be new each time.
+    private fun settingsRepository(context: Context) = DataStoreSettingsRepository(context.applicationContext)
+
+    // App-wide and in memory: the last 50 decisions outlive the screen, not the process.
+    private val routeLogRepository by lazy { InMemoryRouteLogRepository() }
+
+    // App-wide, so "prepared" means the same thing to every use case. The device engine shares the chat's
+    // repository: never two models in memory.
+    @Volatile private var routerEngineRepository: DefaultRouterEngineRepository? = null
+
+    private fun routerEngineRepository(context: Context): DefaultRouterEngineRepository =
+        routerEngineRepository ?: synchronized(this) {
+            routerEngineRepository ?: run {
+                val file = modelDownloadRepository(context).file(ROUTER_MODEL)
+                DefaultRouterEngineRepository(
+                    device = DeviceEngine(localLlmRepository(context), file),
+                    cloud = CloudEngine(),
+                    modelFile = file,
+                ).also { routerEngineRepository = it }
+            }
+        }
 
     private fun modelDownloadRepository(context: Context) = WorkManagerModelDownloadRepository(context.applicationContext)
 

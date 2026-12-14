@@ -24,6 +24,7 @@ data class Permanent(override val message: String) : AiError { override val retr
 const val OFFLINE_MESSAGE = "No internet. Connect and tap Retry."
 
 fun Throwable.toUiError(): AiError = when {
+    this is CloudOffException -> Permanent(message.orEmpty())
     this is java.io.IOException || cause is java.io.IOException -> Temporary(OFFLINE_MESSAGE)
     this is QuotaExceededException -> Temporary("Too many people are using this right now. Trying again…")
     this is ServerException -> Temporary("The AI is busy. Trying again…")
@@ -57,17 +58,19 @@ fun ensureOnline() {
     if (!Connectivity.isOnline) throw OfflineException()
 }
 
-/** One AI request: fails at once when offline, otherwise retried by [withRetry]. */
+/** One AI request: fails at once when the setting forbids the cloud or when offline, otherwise retried by [withRetry]. */
 suspend fun <T> safeCall(block: suspend () -> T): T {
+    CloudGate.ensureAllowed()
     ensureOnline()
     return withRetry(block = block)
 }
 
 /**
- * A streamed AI reply. Fails at once when offline. A temporary error is retried only while no text
+ * A streamed AI reply. Fails at once when the setting forbids the cloud or when offline. A temporary error is retried only while no text
  * has arrived yet: once the user has seen part of a reply, a retry would repeat or garble it.
  */
 fun safeStream(times: Int = 3, open: () -> Flow<String>): Flow<String> = flow {
+    CloudGate.ensureAllowed()
     ensureOnline()
     var wait = 1_000L
     var attempt = 1
